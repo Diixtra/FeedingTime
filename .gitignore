@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+Session.vim
+*.swp

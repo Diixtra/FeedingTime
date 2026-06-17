@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f2e8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Feeding Time">
+    <title>Feeding Time</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="icon" sizes="192x192" href="assets/icon-192.png">
+    <link rel="stylesheet" href="styles.css?v=20260617d">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel">Today</p>
+          <h1 id="babyHeading">Feeding Time</h1>
+        </div>
+        <button class="icon-button" id="installButton" hidden aria-label="Install app">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+          </svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="view is-active" id="view-home" aria-labelledby="homeTab">
+          <section class="next-card">
+            <div>
+              <span class="label">Next feed</span>
+              <strong id="nextFeedLabel">Set interval</strong>
+              <p id="lastFeedLabel">No feeds logged yet</p>
+            </div>
+            <div class="ring" id="feedRing" style="--progress: 0">
+              <span id="countdownLabel">--</span>
+            </div>
+          </section>
+
+          <section class="quick-actions" aria-label="Quick log">
+            <button class="primary-action" data-action="start-breastfeed">
+              <span class="action-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 4h8m-6 0v4.5a5 5 0 1 0 4 0V4m-2 10v3" />
+                </svg>
+              </span>
+              <span>Breastfeed</span>
+              <small id="breastTimerLabel">Start timer</small>
+            </button>
+            <button class="primary-action" data-open-form="bottle">
+              <span class="action-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 3h4v3l2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-2V3Zm-2 9h8" />
+                </svg>
+              </span>
+              <span>Bottle</span>
+              <small>ml</small>
+            </button>
+          </section>
+
+          <section class="tile-grid" aria-label="Daily totals">
+            <article class="stat-tile accent-feed">
+              <span>Feeds</span>
+              <strong id="feedsStat">0</strong>
+            </article>
+            <article class="stat-tile accent-bottle">
+              <span>Bottle</span>
+              <strong id="bottleStat">0 ml</strong>
+            </article>
+            <article class="stat-tile accent-sleep">
+              <span>Sleep</span>
+              <strong id="sleepStat">0m</strong>
+            </article>
+            <article class="stat-tile accent-nappy">
+              <span>Nappies</span>
+              <strong id="nappyStat">0</strong>
+            </article>
+          </section>
+
+          <section class="activity-panel">
+            <div class="section-head">
+              <h2>Today</h2>
+              <button class="text-button" data-tab-target="timeline">All</button>
+            </div>
+            <div class="timeline-list" id="todayTimeline"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-log" aria-labelledby="logTab">
+          <section class="timer-panel">
+            <div class="section-head">
+              <h2>Running timers</h2>
+              <button class="text-button" id="stopAllTimers">Stop all</button>
+            </div>
+            <div class="timer-stack" id="timerStack"></div>
+          </section>
+
+          <section class="log-grid" aria-label="Log options">
+            <button class="log-option" data-action="start-breastfeed">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 4h8m-6 0v4.5a5 5 0 1 0 4 0V4m-2 10v3" />
+              </svg>
+              <span>Breastfeed</span>
+            </button>
+            <button class="log-option" data-open-form="bottle">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 3h4v3l2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-2V3Zm-2 9h8" />
+              </svg>
+              <span>Bottle</span>
+            </button>
+            <button class="log-option" data-open-form="nappy">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8c4-3 10-3 14 0l-1 10H6L5 8Zm3 1 2 3m6-3-2 3" />
+              </svg>
+              <span>Nappy</span>
+            </button>
+            <button class="log-option" data-action="toggle-sleep">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 13a6 6 0 0 0 10 4.5A7 7 0 0 1 8.5 5 6 6 0 0 0 5 13Z" />
+              </svg>
+              <span>Sleep</span>
+            </button>
+            <button class="log-option" data-action="toggle-pump">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4h6v4l3 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l3-4V4Zm-1 9h8" />
+              </svg>
+              <span>Pump</span>
+            </button>
+            <button class="log-option" data-open-form="medication">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m10 21 9-9a4 4 0 1 0-6-6l-9 9a4 4 0 1 0 6 6Zm-1-7 4 4" />
+              </svg>
+              <span>Medicine</span>
+            </button>
+          </section>
+        </section>
+
+        <section class="view" id="view-stats" aria-labelledby="statsTab">
+          <section class="date-strip">
+            <button class="icon-button" id="previousDay" aria-label="Previous day">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div>
+              <span class="label">Showing</span>
+              <strong id="selectedDateLabel">Today</strong>
+            </div>
+            <button class="icon-button" id="nextDay" aria-label="Next day">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </section>
+
+          <section class="tile-grid wide" aria-label="Selected day stats">
+            <article class="stat-tile accent-feed">
+              <span>Breast</span>
+              <strong id="statBreast">0m</strong>
+            </article>
+            <article class="stat-tile accent-bottle">
+              <span>Bottle</span>
+              <strong id="statBottle">0 ml</strong>
+            </article>
+            <article class="stat-tile accent-sleep">
+              <span>Sleep</span>
+              <strong id="statSleep">0m</strong>
+            </article>
+            <article class="stat-tile accent-pump">
+              <span>Pumped</span>
+              <strong id="statPump">0 ml</strong>
+            </article>
+            <article class="stat-tile accent-nappy">
+              <span>Nappies</span>
+              <strong id="statNappy">0</strong>
+            </article>
+            <article class="stat-tile accent-med">
+              <span>Meds</span>
+              <strong id="statMed">0</strong>
+            </article>
+          </section>
+
+          <section class="activity-panel">
+            <div class="section-head">
+              <h2>Pattern</h2>
+              <span class="mini-meta" id="patternMeta">No entries</span>
+            </div>
+            <div class="bar-chart" id="barChart" aria-label="Hourly activity chart"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-timeline" aria-labelledby="timelineTab">
+          <section class="activity-panel">
+            <div class="section-head">
+              <h2>Timeline</h2>
+              <button class="text-button" id="exportCsv">CSV</button>
+            </div>
+            <div class="timeline-list" id="fullTimeline"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="settingsTab">
+          <form class="settings-form" id="profileForm">
+            <section class="form-card">
+              <h2>Baby</h2>
+              <label>
+                <span>Name</span>
+                <input id="babyName" name="babyName" type="text" autocomplete="off" placeholder="Baby">
+              </label>
+              <label>
+                <span>Birth date</span>
+                <input id="birthDate" name="birthDate" type="date">
+              </label>
+              <label>
+                <span>Feed interval</span>
+                <div class="inline-input">
+                  <input id="feedInterval" name="feedInterval" type="number" min="30" max="480" step="5" inputmode="numeric">
+                  <span>min</span>
+                </div>
+              </label>
+            </section>
+
+            <section class="form-card">
+              <h2>Alerts</h2>
+              <label class="switch-row">
+                <span>Feed reminders</span>
+                <input id="remindersEnabled" name="remindersEnabled" type="checkbox">
+              </label>
+              <label class="switch-row">
+                <span>Use ntfy</span>
+                <input id="ntfyEnabled" name="ntfyEnabled" type="checkbox">
+              </label>
+              <label>
+                <span>ntfy server</span>
+                <input id="ntfyServer" name="ntfyServer" type="url" inputmode="url" placeholder="https://ntfy.sh">
+              </label>
+              <label>
+                <span>ntfy topic</span>
+                <input id="ntfyTopic" name="ntfyTopic" type="text" autocapitalize="none" autocomplete="off" placeholder="feeding-time-private">
+              </label>
+              <div class="button-row">
+                <button type="button" class="secondary-button" id="testNtfy">Test</button>
+                <button type="button" class="secondary-button danger" id="cancelNtfy">Cancel</button>
+              </div>
+            </section>
+
+            <section class="form-card">
+              <h2>Data</h2>
+              <div class="button-row">
+                <button type="button" class="secondary-button" id="importData">Import</button>
+                <button type="button" class="secondary-button" id="exportData">Backup</button>
+              </div>
+              <input id="importFile" type="file" accept="application/json" hidden>
+              <button type="button" class="secondary-button danger full" id="clearData">Clear local data</button>
+            </section>
+          </form>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main">
+        <button id="homeTab" class="nav-item is-active" data-tab-target="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z" /></svg>
+          <span>Home</span>
+        </button>
+        <button id="logTab" class="nav-item" data-tab-target="log">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>
+          <span>Log</span>
+        </button>
+        <button id="statsTab" class="nav-item" data-tab-target="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7" /></svg>
+          <span>Stats</span>
+        </button>
+        <button id="timelineTab" class="nav-item" data-tab-target="timeline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10M7 12h10M7 17h10M4 7h.01M4 12h.01M4 17h.01" /></svg>
+          <span>History</span>
+        </button>
+        <button id="settingsTab" class="nav-item" data-tab-target="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0-5v3m0 12v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1M3 12h3m12 0h3" /></svg>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog class="entry-dialog" id="entryDialog">
+      <form id="entryForm">
+        <div class="dialog-head">
+          <h2 id="dialogTitle">Log entry</h2>
+          <button type="button" class="icon-button" data-close-dialog aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div id="dialogFields"></div>
+        <menu>
+          <button type="button" class="secondary-button" data-close-dialog>Cancel</button>
+          <button type="button" class="save-button" id="saveEntry">Save</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js?v=20260617d" defer></script>
+  </body>
+</html>
