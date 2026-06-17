@@ -12,7 +12,7 @@ A private, phone-first baby care tracker built as a static PWA. It stores data i
 - Full history timeline
 - CSV export and JSON backup/import
 - Optional scheduled ntfy feed reminders
-- Installable PWA support when served over `localhost`, HTTP on a local network, or HTTPS
+- Installable PWA — requires a secure context (HTTPS or `localhost`); the service worker and `crypto.randomUUID` do not work over plain HTTP
 
 ## Run Locally
 
@@ -31,6 +31,12 @@ For phone testing on the same Wi-Fi, open the Mac's local network address with t
 ```text
 http://192.168.1.23:5173
 ```
+
+Note: over plain HTTP (a LAN IP) the basic UI loads, but the service worker, offline support, install, and entry logging (`crypto.randomUUID`) will not work — those need a secure context. Use `localhost` or the deployed HTTPS URL for full functionality.
+
+## Deployment
+
+Deployed to **https://baby.kazie.co.uk** via [`diixtra-forge`](https://github.com/Diixtra/diixtra-forge) as a Cloudflare Pages site, declared with the `XCloudflarePages` Crossplane claim (`infrastructure/base/crossplane-claims-feedingtime/`). Pushes to `main` trigger a production build automatically.
 
 ## ntfy Reminders
 
