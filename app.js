@@ -17,7 +17,10 @@ const DEFAULT_STATE = {
     ntfyTopic: ""
   },
   logs: [],
-  timers: {}
+  timers: {},
+  // updatedAt covers the last-write-wins profile/settings pair during cloud sync.
+  // Logs carry their own per-entry updatedAt; timers are intentionally never synced.
+  meta: { updatedAt: 0 }
 };
 
 const TYPE_META = {
@@ -158,7 +161,8 @@ function loadState() {
       profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) },
       settings: { ...DEFAULT_STATE.settings, ...(saved.settings || {}) },
       logs: Array.isArray(saved.logs) ? saved.logs : [],
-      timers: saved.timers || {}
+      timers: saved.timers || {},
+      meta: { ...DEFAULT_STATE.meta, ...(saved.meta || {}) }
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -166,8 +170,24 @@ function loadState() {
 }
 
 function saveState() {
+  persistState();
+  // Notify the cloud sync layer (sync.js) of a local edit so it can debounce a push.
+  // Guarded so the app works unchanged when sync.js is absent or not connected.
+  if (window.FeedingSync) window.FeedingSync.onLocalChange();
+}
+
+function persistState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
+
+// Bridge for the optional cloud sync layer. Kept tiny so sync.js never reaches
+// into app internals directly.
+window.FeedingApp = {
+  getState: () => state,
+  replaceState: (next) => { state = next; },
+  persist: persistState,
+  refresh: () => { populateSettings(); render(); }
+};
 
 function render() {
   renderHeader();
@@ -271,7 +291,7 @@ function renderTimers() {
 
 function renderTimeline() {
   const todayLogs = logsForDay(new Date()).sort(byNewest);
-  const allLogs = [...state.logs].sort(byNewest);
+  const allLogs = activeLogs().sort(byNewest);
 
   elements.todayTimeline.innerHTML = todayLogs.length
     ? todayLogs.slice(0, 6).map(renderLogItem).join("")
@@ -362,6 +382,7 @@ function handleSettingsInput() {
     elements.ntfyTopic.value = state.settings.ntfyTopic;
   }
 
+  state.meta.updatedAt = Date.now();
   saveState();
   render();
   scheduleNtfyReconcile();
@@ -622,9 +643,11 @@ function closeEntryDialog() {
 }
 
 function addLog(log) {
+  const now = new Date().toISOString();
   const entry = {
     id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+    updatedAt: now,
     ...log
   };
   state.logs.push(entry);
@@ -637,11 +660,14 @@ function addLog(log) {
 }
 
 function deleteLog(id) {
-  const log = state.logs.find((entry) => entry.id === id);
+  const log = state.logs.find((entry) => entry.id === id && !entry.deleted);
   if (!log) return;
   if (!confirm(`Delete this ${TYPE_META[log.type].label.toLowerCase()} entry?`)) return;
 
-  state.logs = state.logs.filter((entry) => entry.id !== id);
+  // Soft-delete: keep a tombstone so the deletion propagates during cloud sync
+  // instead of the entry being resurrected by an older device coming back online.
+  log.deleted = true;
+  log.updatedAt = new Date().toISOString();
   saveState();
   render();
   if (log.type === "breastfeed" || log.type === "bottle") scheduleFeedReminder();
@@ -755,7 +781,7 @@ function exportCsv() {
       "notes",
       "created_at"
     ],
-    ...state.logs.sort(byOldest).map((log) => [
+    ...activeLogs().sort(byOldest).map((log) => [
       log.id,
       log.type,
       log.startTime || "",
@@ -793,7 +819,10 @@ function importBackup(event) {
         ...imported,
         profile: { ...DEFAULT_STATE.profile, ...(imported.profile || {}) },
         settings: { ...DEFAULT_STATE.settings, ...(imported.settings || {}) },
-        timers: imported.timers || {}
+        timers: imported.timers || {},
+        // Stamp now so an imported backup wins the last-write-wins merge and is
+        // pushed to the connected cloud account rather than being overwritten.
+        meta: { updatedAt: Date.now() }
       };
       saveState();
       populateSettings();
@@ -828,15 +857,21 @@ function shiftSelectedDate(days) {
   renderStats();
 }
 
+// Logs minus tombstones. Every read path (timeline, stats, CSV, countdown) goes
+// through here so soft-deleted entries stay hidden but remain available to sync.
+function activeLogs() {
+  return state.logs.filter((log) => !log.deleted);
+}
+
 function getLastFeed() {
-  return state.logs
+  return activeLogs()
     .filter((log) => log.type === "breastfeed" || log.type === "bottle")
     .sort(byNewest)[0];
 }
 
 function logsForDay(date) {
   const key = dateKey(date);
-  return state.logs.filter((log) => dateKey(new Date(log.startTime || log.createdAt)) === key);
+  return activeLogs().filter((log) => dateKey(new Date(log.startTime || log.createdAt)) === key);
 }
 
 function calculateTotals(logs) {

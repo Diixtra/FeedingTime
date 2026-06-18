@@ -1,11 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "feeding-time-v7";
+const CACHE_NAME = "feeding-time-v8";
 const APP_ASSETS = [
   ".",
   "index.html",
-  "styles.css?v=20260617d",
-  "app.js?v=20260617d",
+  "styles.css?v=20260618a",
+  "app.js?v=20260618a",
+  "sync.js?v=20260618a",
   "manifest.webmanifest",
   "assets/icon.svg",
   "assets/icon-180.png",
@@ -30,6 +31,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Only the app shell is cached. Cross-origin requests (cloud sync APIs, OAuth,
+  // ntfy) must always hit the network untouched so we never cache tokens or data.
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
     <link rel="icon" sizes="192x192" href="assets/icon-192.png">
-    <link rel="stylesheet" href="styles.css?v=20260617d">
+    <link rel="stylesheet" href="styles.css?v=20260618a">
   </head>
   <body>
     <div class="app-shell">
@@ -254,6 +254,34 @@
               <button type="button" class="secondary-button danger full" id="clearData">Clear local data</button>
             </section>
           </form>
+
+          <div class="settings-form">
+            <section class="form-card">
+              <h2>Cloud sync</h2>
+              <p class="mini-meta" id="syncStatus">This device only</p>
+              <label>
+                <span>Provider</span>
+                <select id="syncProvider">
+                  <option value="none">Off (this device only)</option>
+                  <option value="google">Google Drive</option>
+                  <option value="onedrive">OneDrive</option>
+                </select>
+              </label>
+              <label id="googleClientRow" hidden>
+                <span>Google client ID</span>
+                <input id="googleClientId" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com">
+              </label>
+              <label id="msClientRow" hidden>
+                <span>OneDrive client ID</span>
+                <input id="msClientId" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Application (client) ID">
+              </label>
+              <div class="button-row">
+                <button type="button" class="secondary-button" id="syncConnect" hidden>Connect</button>
+                <button type="button" class="secondary-button" id="syncNow" hidden>Sync now</button>
+              </div>
+              <button type="button" class="secondary-button danger full" id="syncDisconnect" hidden>Disconnect</button>
+            </section>
+          </div>
         </section>
       </main>
 
@@ -299,6 +327,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="app.js?v=20260617d" defer></script>
+    <script src="app.js?v=20260618a" defer></script>
+    <script src="sync.js?v=20260618a" defer></script>
   </body>
 </html>
